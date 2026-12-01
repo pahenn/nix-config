@@ -126,21 +126,23 @@
       "alt-tab"
       "orchard"
       "microsoft-teams"
-      # bambu-studio and rustdesk are deliberately NOT declared.
+      # rustdesk was dropped in 9653644 and declared again 2026-12-01.
       #
-      # Both apps are in /Applications but were not placed there by brew, and
-      # their versions are older than the current cask (BambuStudio 02.05 vs
-      # 02.08, RustDesk 1.4.6 vs 1.4.9). `brew bundle` refuses to adopt an
-      # existing app when the version differs, fails, and — because nix-darwin
-      # runs brew inside the activation script — aborts the whole switch before
-      # home-manager gets to run. That is how generation 107 applied the system
-      # layer and none of the user layer.
+      # It was dropped because a hand-installed RustDesk.app older than the
+      # cask sat in /Applications, `brew bundle` refuses to adopt an existing
+      # app when the version differs, and — because nix-darwin runs brew inside
+      # the activation script — that aborts the whole switch before
+      # home-manager gets to run (generation 107: system layer, no user layer).
       #
-      # The failed attempt also purged brew's registration of both, so brew no
-      # longer tracks them: cleanup will not remove them, and the apps stay put.
-      # This is the state they were already in. Declaring them again means
-      # forcing an app upgrade with `brew install --cask --force`, which is a
-      # deliberate act, not something a rebuild should do.
+      # So on any Mac that still has a hand-installed copy, take it over FIRST,
+      # in a real terminal, before switching:
+      #   brew install --cask --force rustdesk
+      # A Mac with no RustDesk.app at all just installs it.
+      "rustdesk"
+      # bambu-studio is still deliberately NOT declared, for the same reason:
+      # a hand-installed BambuStudio older than the cask. Declaring it again
+      # means forcing an upgrade with `brew install --cask --force`, which is
+      # a deliberate act, not something a rebuild should do.
     ];
   };
 
