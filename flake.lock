@@ -85,6 +85,22 @@
         "type": "github"
       }
     },
+    "homebrew-pine": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796739919,
+        "narHash": "sha256-J4wROOTD1CgNHGCJGg8chfc96V2jhlnToAgQMovOWqs=",
+        "owner": "pmndre",
+        "repo": "pine",
+        "rev": "5bf50edec2fb350e133752bf2c25d5d0a7c6673a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pmndre",
+        "repo": "pine",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -145,6 +161,7 @@
         "homebrew-coolify-cli": "homebrew-coolify-cli",
         "homebrew-egoist": "homebrew-egoist",
         "homebrew-omlx": "homebrew-omlx",
+        "homebrew-pine": "homebrew-pine",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs"

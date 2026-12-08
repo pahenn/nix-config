@@ -30,6 +30,15 @@
       url = "github:egoist/homebrew-tap";
       flake = false;
     };
+
+    # Pine's own repo is its tap (Casks/pmndre-pine.rb), the same shape as omlx.
+    # Default branch is `next`; the cask pins a release dmg by sha256 and the app
+    # updates itself afterwards (auto_updates true), so the lock only moves the
+    # starting version.
+    homebrew-pine = {
+      url = "github:pmndre/pine";
+      flake = false;
+    };
   };
 
   outputs = inputs@{ self, ... }:

@@ -105,6 +105,11 @@
       # ai
       "lm-studio"
       "jan"
+      # Pine (https://pine.pmnd.re) — desktop client for the agent daemon on CT 122
+      # `agents` (Settings > Environments > `agents`). The cask is from Pine's own
+      # repo as a tap; it auto-updates, so the daemon's npm pin on the CT, not
+      # this, is what decides the version that runs agents.
+      "pmndre/pine/pmndre-pine"
       # "claude-code" # moving this into native binary install direct from Anthropic -> curl -fsSL https://claude.ai/install.sh | bash
       # needs password
       "gpg-suite-no-mail"
@@ -155,6 +160,7 @@
       "jundot/homebrew-omlx" = inputs.homebrew-omlx;
       "coollabsio/homebrew-coolify-cli" = inputs.homebrew-coolify-cli;
       "egoist/homebrew-tap" = inputs.homebrew-egoist;
+      "pmndre/homebrew-pine" = inputs.homebrew-pine;
     };
   };
 }
