@@ -72,6 +72,17 @@ in
       # second login cannot rebind the stale socket and silently gets no agent.
       ${devBox "devbox" "10.73.42.140"}
       ${devBox "mfcdev" "10.73.42.156"}
+      # CT 122 on lab1: unattended agents (Pine). The opposite of the dev boxes on
+      # purpose - no ForwardAgent, because that box runs agents woken by outside
+      # content, and a forwarded Vaultwarden agent would let one sign as you for as
+      # long as a client stayed connected. sshd there refuses forwarding as well;
+      # saying it here too means the intent survives a rebuilt box. The Pine app
+      # and `pine --ssh agents` both use this alias.
+      Host agents
+        HostName 10.73.42.206
+        User pahenn
+        ForwardAgent no
+
       Host lab1
         HostName 10.73.42.5
         User root
