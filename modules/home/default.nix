@@ -39,6 +39,9 @@
     # `yq` is mikefarah's Go tool (v4), which is yq-go here. Same binary name,
     # different syntax - the obvious rename would have changed behaviour silently.
     yq-go
+    # Official 7-Zip (Igor Pavlov's), not p7zip - that fork stopped at 16.02/17.x.
+    # The binary is `7zz`, not `7z`: scripts or habits expecting `7z` will not find it.
+    _7zz
   ];
 
   # Let home-manager manage itself
