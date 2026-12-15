@@ -41,6 +41,15 @@ let
 
   # The same one-command override for ssh-add, so the vault keys can be listed
   # (`ssh-add-vault-agent -L`) without exporting SSH_AUTH_SOCK into the shell.
+  # ~/.secrets.zsh, kept in step between the Macs through Vaultwarden (folder `secrets.zsh`,
+  # base64 parts). The script's header says how and why; atlas `secrets.md` says what it is for.
+  # writeShellApplication runs shellcheck at build time, so a broken edit fails the switch, not a pull.
+  secretsSync = pkgs.writeShellApplication {
+    name = "secrets-sync";
+    runtimeInputs = [ pkgs.rbw pkgs.jq pkgs.coreutils pkgs.zsh ];
+    text = builtins.readFile ./secrets-sync.sh;
+  };
+
   vaultSshAdd = pkgs.writeShellScriptBin "ssh-add-vault-agent" ''
     if [ -S "${bitwardenAgent}" ]; then
       export SSH_AUTH_SOCK="${bitwardenAgent}"
@@ -80,6 +89,11 @@ in
   #   rbw config set lock_timeout 28800
   #   rbw login
   #
+  # If `rbw sync` fails with "missing field `access_token`", the session rbw stored has expired
+  # (the server answers {"error":"invalid_grant"}) and `rbw login` alone is a no-op: run
+  # `rbw purge` (deletes only the local encrypted cache) and then `rbw login`. Hit 2026-12-15,
+  # after three months without a sync.
+  #
   # Not declared as ~/.config/rbw/config.json on purpose, yet: rbw writes to
   # that file itself and it is not yet established whether login stores a device
   # id there, which a read-only store symlink would break. Worth revisiting once
@@ -92,6 +106,10 @@ in
     # `ssh-keygen-vault-agent -Y sign ...`, and `ssh-add-vault-agent -L` lists the vault keys,
     # while the shell's SSH_AUTH_SOCK stays launchd's (the tradeoff at the top, kept).
     gitSigner vaultSshAdd
+
+    # `secrets-sync pull|push|status` — see secretsSync above. A new Mac: the rbw setup below,
+    # then `secrets-sync pull`, and ~/.secrets.zsh exists.
+    secretsSync
 
     # Moved from homebrew.brews 2026-11-09. Mac-only on purpose: devbox is the box
     # with no path to employer infrastructure, and AWS tooling there invites the
