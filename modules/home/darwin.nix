@@ -202,11 +202,18 @@ in
   #
   # The PATH list: the macOS release is a .zip, so unzip; /usr/sbin for the
   # Rosetta check's `sysctl`, which activation's minimal PATH does not include.
+  #
+  # The guard runs the binary rather than testing for it. On 2026-12-17 the
+  # MacBook's hand-installed January build was present, executable - and
+  # SIGKILLed on launch (`zsh: killed opencode`) because its ad-hoc signature
+  # no longer matched its contents, which current macOS refuses to run. `-x`
+  # called that installed. Same lesson as nvm's `-r` over `-s`: test that the
+  # thing works, not that a file is there. The installer overwrites in place.
   home.activation.opencode = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if [ -x "$HOME/.opencode/bin/opencode" ]; then
-      echo "opencode: present at ~/.opencode/bin, leaving alone"
+    if ${pkgs.coreutils}/bin/timeout 30 "$HOME/.opencode/bin/opencode" --version >/dev/null 2>&1; then
+      echo "opencode: present and runs at ~/.opencode/bin, leaving alone"
     else
-      echo "opencode: installing from https://opencode.ai/install"
+      echo "opencode: missing or will not run - installing from https://opencode.ai/install"
       $DRY_RUN_CMD ${pkgs.bash}/bin/bash -c \
         'export PATH="${lib.makeBinPath [
              pkgs.curl pkgs.bash pkgs.coreutils pkgs.unzip
