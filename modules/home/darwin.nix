@@ -186,6 +186,37 @@ in
     fi
   '';
 
+  # opencode (https://opencode.ai), from its own installer — the same shape as
+  # claude-code.nix and nvm above. Until 2026-12-17 the flake put
+  # ~/.opencode/bin on PATH (sessionPath below) and commented the Homebrew
+  # formula out in favour of "direct install", but nothing ran that install:
+  # the MacBook had a binary typed in by hand in 2026-01, and home-mini, built
+  # from the same flake, had a PATH entry pointing at nothing.
+  #
+  # The vendor installer rather than the formula or nixpkgs so `opencode upgrade`
+  # keeps working in place — this only guarantees it exists, never which version.
+  #
+  # --no-modify-path is load-bearing for the same reason PROFILE=/dev/null is for
+  # nvm: the installer appends to ~/.zshrc and ~/.zshenv, both read-only store
+  # symlinks, and the PATH entry is already declared.
+  #
+  # The PATH list: the macOS release is a .zip, so unzip; /usr/sbin for the
+  # Rosetta check's `sysctl`, which activation's minimal PATH does not include.
+  home.activation.opencode = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ -x "$HOME/.opencode/bin/opencode" ]; then
+      echo "opencode: present at ~/.opencode/bin, leaving alone"
+    else
+      echo "opencode: installing from https://opencode.ai/install"
+      $DRY_RUN_CMD ${pkgs.bash}/bin/bash -c \
+        'export PATH="${lib.makeBinPath [
+             pkgs.curl pkgs.bash pkgs.coreutils pkgs.unzip
+             pkgs.gnugrep pkgs.gnused
+           ]}:/usr/sbin:/usr/bin:$PATH"; \
+         curl -fsSL https://opencode.ai/install | bash -s -- --no-modify-path' \
+        || echo "opencode: install FAILED — continuing activation" >&2
+    fi
+  '';
+
   # The Mac-only half of ~/.ssh/config. The shared lab hosts are in ssh.nix.
   home.file.".ssh/config".text = lib.mkMerge [
     # OrbStack writes this line into ~/.ssh/config itself when it installs or

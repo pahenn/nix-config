@@ -60,7 +60,7 @@
       # PATH, so it stays until the client tooling is moved over deliberately.
       "postgresql@16"
       "coollabsio/coolify-cli/coolify-cli"
-      # "opencode" # opt for direct install -> curl -fsSL https://opencode.ai/install | bash
+      # opencode: vendor installer, run on activation — modules/home/darwin.nix
       "ollama"
       "llama.cpp"
       "mlx"
