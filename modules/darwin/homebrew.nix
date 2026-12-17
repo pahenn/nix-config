@@ -104,6 +104,11 @@
       "rectangle"
       # ai
       "lm-studio"
+      # The opencode desktop app. The CLI is a separate install - the vendor
+      # installer run on activation in modules/home/darwin.nix - and the app does
+      # not provide it. The cask sets auto_updates, so the flake lock only fixes
+      # the version a fresh install starts at.
+      "opencode-desktop"
       "jan"
       # Pine (https://pine.pmnd.re) — desktop client for the agent daemon on CT 122
       # `agents` (Settings > Environments > `agents`). The cask is from Pine's own
