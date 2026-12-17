@@ -60,7 +60,7 @@
       # PATH, so it stays until the client tooling is moved over deliberately.
       "postgresql@16"
       "coollabsio/coolify-cli/coolify-cli"
-      # opencode: vendor installer, run on activation — modules/home/darwin.nix
+      # opencode: the V2 vendor installer, run on activation — modules/home/darwin.nix
       "ollama"
       "llama.cpp"
       "mlx"
@@ -104,11 +104,14 @@
       "rectangle"
       # ai
       "lm-studio"
-      # The opencode desktop app. The CLI is a separate install - the vendor
-      # installer run on activation in modules/home/darwin.nix - and the app does
-      # not provide it. The cask sets auto_updates, so the flake lock only fixes
-      # the version a fresh install starts at.
-      "opencode-desktop"
+      # No opencode desktop cask, deliberately. Homebrew's `opencode-desktop`
+      # tracks OpenCode 1 (1.18.31 on 2026-12-17) and anomalyco/tap has no V2
+      # cask, while the CLI on activation is V2 - see modules/home/darwin.nix.
+      # The V2 app is installed from https://opencode.ai/docs and updates
+      # itself. Undeclared on purpose: re-adding the cask would put V1 back, and
+      # it was uninstalled with `brew uninstall --cask` BEFORE being removed
+      # here, because cleanup = "uninstall" would otherwise delete
+      # /Applications/OpenCode.app on the next switch - by then the V2 app.
       "jan"
       # Pine (https://pine.pmnd.re) — desktop client for the agent daemon on CT 122
       # `agents` (Settings > Environments > `agents`). The cask is from Pine's own

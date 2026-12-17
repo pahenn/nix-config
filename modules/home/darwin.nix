@@ -186,41 +186,72 @@ in
     fi
   '';
 
-  # opencode (https://opencode.ai), from its own installer — the same shape as
+  # opencode 2 (https://opencode.ai), from its own installer — the same shape as
   # claude-code.nix and nvm above. Until 2026-12-17 the flake put
   # ~/.opencode/bin on PATH (sessionPath below) and commented the Homebrew
   # formula out in favour of "direct install", but nothing ran that install:
   # the MacBook had a binary typed in by hand in 2026-01, and home-mini, built
   # from the same flake, had a PATH entry pointing at nothing.
   #
-  # The vendor installer rather than the formula or nixpkgs so `opencode upgrade`
-  # keeps working in place — this only guarantees it exists, never which version.
+  # V2, from https://opencode.ai/v2/install, and not https://opencode.ai/install,
+  # which still installs OpenCode 1. V2 ships as a separate npm package
+  # (@opencode/cli) and the plain installer deliberately never picks it, while
+  # the docs at opencode.ai/docs describe V2 only. The Claude Agent provider -
+  # opencode driving the local Claude Code on the Claude plan - exists only in
+  # V2. Both use the same `opencode` command and the same ~/.opencode/bin, and the
+  # V2 installer replaces a V1 binary in place.
+  #
+  # The vendor installer rather than the anomalyco/tap formula or nixpkgs, so
+  # `opencode upgrade` keeps working in place. This guarantees a working V2,
+  # never which V2.
   #
   # --no-modify-path is load-bearing for the same reason PROFILE=/dev/null is for
   # nvm: the installer appends to ~/.zshrc and ~/.zshenv, both read-only store
   # symlinks, and the PATH entry is already declared.
   #
-  # The PATH list: the macOS release is a .zip, so unzip; /usr/sbin for the
-  # Rosetta check's `sysctl`, which activation's minimal PATH does not include.
+  # The PATH list: V2 downloads an npm tarball, so tar and gzip; /usr/sbin for
+  # the installer's `sysctl` CPU and Rosetta checks, which activation's minimal
+  # PATH does not include.
   #
-  # The guard runs the binary rather than testing for it. On 2026-12-17 the
-  # MacBook's hand-installed January build was present, executable - and
-  # SIGKILLed on launch (`zsh: killed opencode`) because its ad-hoc signature
-  # no longer matched its contents, which current macOS refuses to run. `-x`
-  # called that installed. Same lesson as nvm's `-r` over `-s`: test that the
-  # thing works, not that a file is there. The installer overwrites in place.
+  # The guard runs the binary rather than testing for it, and checks its major
+  # version. On 2026-12-17 the MacBook's hand-installed January build was
+  # present, executable - and SIGKILLed on launch (`zsh: killed opencode`)
+  # because its ad-hoc signature no longer matched its contents, which current
+  # macOS refuses to run. `-x` called that installed. Same lesson as nvm's `-r`
+  # over `-s`: test that the thing works, not that a file is there. V1 prints a
+  # bare `1.19.6` and V2 prints `opencode v2.6.1`, so the prefix is what tells
+  # the two apart - and a V1 that runs perfectly still gets replaced.
+  #
+  # OPENCODE_CLAUDE_PATH: V2 runs everything through a background server
+  # (`opencode serve --service`), and that server - not the shell - is what has
+  # to find `claude`. It inherits PATH from whoever starts it. From a terminal
+  # that includes ~/.local/bin; from the desktop app or anything launchd starts
+  # it is /usr/bin:/bin:/usr/sbin:/sbin, and the Claude Agent provider then
+  # reports Claude Code as not installed. Setting the path on the service makes
+  # it independent of the launcher. It is a `service set` and not a declared
+  # file because it lands in ~/.config/opencode/service.json beside a password
+  # the server generates for itself - which must not go in the store. Runs every
+  # activation: it is idempotent, and works with the server stopped. The server
+  # reads it at start, so a running one needs `opencode service restart`.
   home.activation.opencode = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if ${pkgs.coreutils}/bin/timeout 30 "$HOME/.opencode/bin/opencode" --version >/dev/null 2>&1; then
-      echo "opencode: present and runs at ~/.opencode/bin, leaving alone"
+    if ${pkgs.coreutils}/bin/timeout 30 "$HOME/.opencode/bin/opencode" --version 2>/dev/null \
+        | ${pkgs.gnugrep}/bin/grep -q '^opencode v'; then
+      echo "opencode: V2 present and runs at ~/.opencode/bin, leaving alone"
     else
-      echo "opencode: missing or will not run - installing from https://opencode.ai/install"
+      echo "opencode: missing, V1, or will not run - installing from https://opencode.ai/v2/install"
       $DRY_RUN_CMD ${pkgs.bash}/bin/bash -c \
         'export PATH="${lib.makeBinPath [
-             pkgs.curl pkgs.bash pkgs.coreutils pkgs.unzip
+             pkgs.curl pkgs.bash pkgs.coreutils pkgs.gnutar pkgs.gzip
              pkgs.gnugrep pkgs.gnused
            ]}:/usr/sbin:/usr/bin:$PATH"; \
-         curl -fsSL https://opencode.ai/install | bash -s -- --no-modify-path' \
+         curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path' \
         || echo "opencode: install FAILED — continuing activation" >&2
+    fi
+    if [ -x "$HOME/.opencode/bin/opencode" ]; then
+      $DRY_RUN_CMD ${pkgs.coreutils}/bin/timeout 30 "$HOME/.opencode/bin/opencode" \
+          service set env OPENCODE_CLAUDE_PATH "$HOME/.local/bin/claude" >/dev/null 2>&1 \
+        && echo "opencode: service OPENCODE_CLAUDE_PATH=~/.local/bin/claude" \
+        || echo "opencode: could not set OPENCODE_CLAUDE_PATH - run 'opencode service set env OPENCODE_CLAUDE_PATH ~/.local/bin/claude'" >&2
     fi
   '';
 
